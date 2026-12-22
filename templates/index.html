@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BriefReady - AI Project Brief Generator</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="logo">Brief<span>Ready.</span></div>
+    <div class="nav-tag">AI-Powered Project Assistant</div>
+</nav>
+
+<div class="container">
+
+    <div class="hero">
+        <div class="badge">✦ SMART PROJECT BRIEF GENERATOR</div>
+
+        <h1>Turn Ideas Into <span>Clear Plans.</span></h1>
+
+        <p>
+            Transform vague client requests into structured,
+            actionable project briefs with the power of AI.
+        </p>
+    </div>
+
+    <div class="input-card">
+
+        <h2>Describe Your Project</h2>
+
+        <p>Paste your client's project requirements below.</p>
+
+        <textarea id="projectInput"
+            placeholder="Example: I want to build an e-commerce website for my clothing business..."></textarea>
+
+        <button id="generateBtn">
+            ✦ Generate Project Brief
+        </button>
+
+    </div>
+
+    <div id="loadingBox">
+        <div class="loader"></div>
+        <h3>Analysing your project request...</h3>
+        <p>This usually takes 50-60 seconds. Please wait while our AI prepares your brief.</p>
+        <p id="timer">Elapsed time: 0 seconds</p>
+    </div>
+
+    <p id="status"></p>
+
+    <div id="results" style="display:none;">
+
+        <h2>Your Generated Project Brief</h2>
+
+        <div class="result-actions">
+            <button id="copyBtn">Copy Entire Brief</button>
+            <button id="downloadBtn">Download PDF</button>
+            <button id="regenerateBtn">Regenerate Brief</button>
+        </div>
+
+        <div id="briefContent"></div>
+
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
