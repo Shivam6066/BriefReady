@@ -1,72 +1,68 @@
 const button = document.getElementById("generateBtn");
+const copyBtn = document.getElementById("copyBtn");
+const downloadBtn = document.getElementById("downloadBtn");
+const regenerateBtn = document.getElementById("regenerateBtn");
 
-button.addEventListener("click", async function () {
+const input = document.getElementById("projectInput");
+const status = document.getElementById("status");
+const results = document.getElementById("results");
+const briefContent = document.getElementById("briefContent");
+const loadingBox = document.getElementById("loadingBox");
+const timer = document.getElementById("timer");
 
-    const input = document.getElementById("projectInput").value.trim();
-    const status = document.getElementById("status");
-    const results = document.getElementById("results");
-    const briefContent = document.getElementById("briefContent");
-    
-    if (!input) {
+let seconds = 0;
+let timerInterval = null;
+
+
+// GENERATE PROJECT BRIEF
+
+async function generateBrief() {
+
+    const userInput = input.value.trim();
+
+    if (!userInput) {
         status.textContent = "Please enter a project request.";
         return;
     }
 
-   const loadingBox = document.getElementById("loadingBox");
-const timer = document.getElementById("timer");
+    button.disabled = true;
+    button.textContent = "Generating...";
 
-let seconds = 0;
+    if (regenerateBtn) {
+        regenerateBtn.disabled = true;
+    }
 
-button.disabled = true;
-button.textContent = "Generating...";
-loadingBox.style.display = "block";
-status.textContent = "";
-results.style.display = "none";
+    loadingBox.style.display = "block";
+    status.textContent = "";
+    results.style.display = "none";
 
-const timerInterval = setInterval(() => {
-    seconds++;
-    timer.textContent = `Elapsed time: ${seconds} seconds`;
-}, 1000);
+    seconds = 0;
+    timer.textContent = "Elapsed time: 0 seconds";
+
+    timerInterval = setInterval(() => {
+        seconds++;
+        timer.textContent = `Elapsed time: ${seconds} seconds`;
+    }, 1000);
 
     try {
 
         const response = await fetch("/generate", {
-
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify({
-                request: input
+                request: userInput
             })
-
         });
 
         const data = await response.json();
-        
-        if (response.status === 503) {
 
-    results.style.display = "block";
-
-    briefContent.innerHTML = `
-        <div class="error-message">
-            <h3>⚠️ AI Service Temporarily Unavailable</h3>
-            <p>BriefReady is temporarily unable to connect to its AI provider (Gemini).</p>
-            <p>Your request has not been processed. Please try again in a few moments.</p>
-            <p><strong>Error code: 503 – Service Unavailable</strong></p>
-        </div>
-    `;
-
-    status.textContent = "AI provider is temporarily unavailable.";
-
-    return;
-}
-
-if (!response.ok) {
-    throw new Error(data.message || data.error || "Something went wrong.");
-}
+        if (!response.ok) {
+            throw new Error(
+                data.message || data.error || "Something went wrong."
+            );
+        }
 
         briefContent.innerHTML = "";
 
@@ -91,7 +87,6 @@ if (!response.ok) {
             content.forEach(item => {
 
                 const li = document.createElement("li");
-
                 li.textContent = item;
                 li.contentEditable = "true";
 
@@ -108,11 +103,10 @@ if (!response.ok) {
         addSection("Original Client Request", [data.original_request]);
 
         sections.forEach(([key, title]) => {
-            addSection(title, data[key]);
+            addSection(title, data[key] || []);
         });
 
         results.style.display = "block";
-
         status.textContent = "Your project brief is ready!";
 
     } catch (error) {
@@ -121,23 +115,37 @@ if (!response.ok) {
 
     } finally {
 
-        
+        clearInterval(timerInterval);
 
-    clearInterval(timerInterval);
+        loadingBox.style.display = "none";
 
-    loadingBox.style.display = "none";
+        button.disabled = false;
+        button.textContent = "Generate Project Brief";
 
-    button.disabled = false;
-    button.textContent = "Generate Project Brief";
-
-
-
+        if (regenerateBtn) {
+            regenerateBtn.disabled = false;
+        }
     }
-    // COPY ENTIRE BRIEF
+}
 
-document.getElementById("copyBtn").addEventListener("click", async function () {
 
-    const brief = document.getElementById("briefContent").innerText;
+// GENERATE BUTTON
+
+button.addEventListener("click", generateBrief);
+
+
+// REGENERATE BUTTON
+
+if (regenerateBtn) {
+    regenerateBtn.addEventListener("click", generateBrief);
+}
+
+
+// COPY ENTIRE BRIEF
+
+copyBtn.addEventListener("click", async function () {
+
+    const brief = briefContent.innerText;
 
     try {
 
@@ -154,17 +162,17 @@ document.getElementById("copyBtn").addEventListener("click", async function () {
         alert("Unable to copy. Please try again.");
 
     }
-
 });
+
+
 // DOWNLOAD BRIEF AS PDF
 
-document.getElementById("downloadBtn").addEventListener("click", function () {
+downloadBtn.addEventListener("click", function () {
 
     const { jsPDF } = window.jspdf;
-
     const doc = new jsPDF();
 
-    const content = document.getElementById("briefContent").innerText;
+    const content = briefContent.innerText;
 
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
@@ -174,12 +182,10 @@ document.getElementById("downloadBtn").addEventListener("click", function () {
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(22);
-
     doc.text("BriefReady", margin, 20);
 
     doc.setFontSize(11);
     doc.setFont("helvetica", "normal");
-
     doc.text("AI Generated Project Brief", margin, 29);
 
     doc.setDrawColor(81, 70, 229);
@@ -197,13 +203,10 @@ document.getElementById("downloadBtn").addEventListener("click", function () {
         }
 
         doc.text(line, margin, y);
-
         y += 7;
 
     });
 
     doc.save("BriefReady_Project_Brief.pdf");
-
-});
 
 });
