@@ -1,57 +1,134 @@
-# BriefReady – AI-Powered Project Brief Assistant
+# BriefReady – AI Project Brief Generator
 
-## About the Project
+**Turn vague client ideas into clear, structured project briefs.**
 
-BriefReady is an AI-powered tool designed to help users understand client project requests and turn vague ideas into structured project briefs.
+BriefReady is an AI-powered project brief generator that helps developers and freelancers understand client requirements before starting a project.
 
-It analyses the client's requirements, identifies unclear information and highlights important decisions that need to be discussed before starting a project.
+It analyses a client's project description and organises the information into clear sections, helping reduce confusion and making project planning easier.
 
-## Features
+## 🚀 Live Demo
 
-- **Confirmed Requirements:** Identifies clearly stated project requirements.
-- **Unclear Requirements:** Highlights vague or confusing statements.
-- **Missing Decisions:** Identifies important decisions that have not yet been made.
+[Try BriefReady](https://briefready-d4ng.onrender.com/)
+
+## 💡 Problem Statement
+
+Clients often describe their project ideas in vague or incomplete ways. Important details, features, and expectations may be missing, leading to misunderstandings between clients and developers.
+
+Understanding these requirements before starting development can be challenging.
+
+## 💻 Our Solution
+
+BriefReady uses Google's Gemini AI to analyse client requests and convert them into structured project briefs.
+
+It identifies what is already known, highlights unclear information, and suggests questions that developers can ask clients before beginning a project.
+
+## ✨ Key Features
+
+- **Confirmed Requirements:** Identifies the requirements clearly mentioned by the client.
+- **Unclear Requirements:** Highlights vague or confusing project details.
+- **Missing Decisions:** Identifies important decisions that still need to be made.
 - **Deliverables Checklist:** Creates a checklist of expected project deliverables.
-- **Client Questions:** Generates relevant questions to clarify project requirements.
-- **Editable Brief:** Allows users to edit the generated content.
-- **Copy Brief:** Copies the complete project brief.
-- **PDF Download:** Downloads the generated brief as a PDF.
-- **Error Handling:** Displays appropriate messages when the AI service is temporarily unavailable.
+- **Client Questions:** Generates useful questions to clarify project requirements.
+- **Editable Results:** Allows users to edit generated brief content.
+- **Copy Brief:** Copy the entire generated project brief.
+- **Download PDF:** Download the project brief as a PDF.
+- **Regenerate Brief:** Generate a fresh analysis using the same project description.
 
-## Technology Stack
+## 🛠️ Technologies Used
 
-- Python
-- Flask
-- Google Gemini API
-- HTML
-- CSS
-- JavaScript
-- jsPDF
+| Technology | Purpose |
 
-## How to Run Locally
+| Python | Backend programming |
+| Flask | Web application framework |
+| HTML | Website structure |
+| CSS | Website styling |
+| JavaScript | Frontend interactions |
+| Google Gemini API | AI-powered requirement analysis |
+| jsPDF | PDF generation |
+| Gunicorn | Production server |
+| Render | Application deployment |
+| GitHub | Version control and source code hosting |
 
-1. Clone this repository.
-2. Install the required Python packages:
+## ⚙️ Run Locally
 
-   `pip install -r requirements.txt`
+Follow these steps to run BriefReady on your computer.
 
-3. Create a `.env` file in the project directory.
-4. Add your Gemini API key:
+### 1. Clone the repository
 
-   `GEMINI_API_KEY=your_api_key_here`
+bash
+git clone https://github.com/Shivam6066/BriefReady.git
 
-5. Run the application:
 
-   `python app.py`
+### 2. Open the project folder
 
-6. Open your browser and visit:
+bash
+cd BriefReady
 
-   `http://127.0.0.1:5000`
 
-## Project Objective
+### 3. Create a virtual environment
 
-The objective of BriefReady is to reduce misunderstandings between clients and developers by making project requirements clearer, more organised and easier to communicate.
+bash
+python -m venv venv
 
-## Future Improvements
 
-BriefReady aims to introduce intelligent project recommendations, visual project inspiration and interactive client requirement refinement in future versions.
+Activate it:
+
+**Windows:**
+bash
+venv\Scripts\activate
+
+
+### 4. Install dependencies
+
+bash
+pip install -r requirements.txt
+
+
+### 5. Configure your Gemini API key
+
+Create a `.env` file in the project root directory.
+
+Add:
+
+env
+GEMINI_API_KEY=gemini_api_key
+
+
+Replace the placeholder with your own API key.
+
+**Important:** Never upload your actual API key or `.env` file to GitHub.
+
+### 6. Start the application
+
+bash
+python app.py
+
+
+Open your browser and visit:
+
+text
+http://127.0.0.1:5000/
+
+
+## 🔮 Future Improvements
+
+We plan to introduce additional features to make BriefReady more useful:
+
+- **AI-Powered Project Recommendations:- Suggest relevant features, technologies, and ideas based on the client's project.
+- **Visual Project Inspiration:- Display example designs and visual references based on the project category.
+- **Interactive Requirement Refinement:- Ask follow-up questions to help clients clarify incomplete project requirements.
+
+## 👨‍💻 Developer
+
+**Shivam Bhosale**
+
+Individual Developer | Student | Hackathon Participant
+
+## 📌 Project Links
+
+- **Live Application:** https://briefready-d4ng.onrender.com/
+- **GitHub Repository:** https://github.com/Shivam6066/BriefReady
+
+---
+
+*BriefReady – Making project requirements clearer, one brief at a time.*
