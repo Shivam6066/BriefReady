@@ -1,19 +1,23 @@
 import os
 import json
 import time
+
 from flask import Flask, render_template, request, jsonify
 from dotenv import load_dotenv
 from google import genai
 
+# Load environment variables
 load_dotenv()
 
 app = Flask(__name__)
 
+# Get Gemini API key
 api_key = os.getenv("GEMINI_API_KEY")
 
 if not api_key:
-    raise ValueError("Gemini API key not found in .env file")
+    raise ValueError("Gemini API key not found. Check your environment variables.")
 
+# Initialize Gemini client
 client = genai.Client(api_key=api_key)
 
 
@@ -26,9 +30,24 @@ def home():
 def generate():
 
     try:
-        data = request.get_json()
-        user_request = data.get("request", "").strip()
+        # Get user input
+        data = request.get_json(silent=True)
 
+        if not isinstance(data, dict):
+            return jsonify({
+                "error": "Invalid request. Please try again."
+            }), 400
+
+        user_request = data.get("request", "")
+
+        if not isinstance(user_request, str):
+            return jsonify({
+                "error": "Please enter a valid project description."
+            }), 400
+
+        user_request = user_request.strip()
+
+        # Input validation
         if len(user_request) < 15:
             return jsonify({
                 "error": "Please provide a more detailed project request."
@@ -39,6 +58,7 @@ def generate():
                 "error": "Project request is too long. Please shorten it."
             }), 400
 
+        # Gemini prompt
         prompt = f"""
 You are BriefReady, an intelligent project brief analysis assistant.
 
@@ -76,9 +96,12 @@ CLIENT REQUEST:
 
 {user_request}
 """
-        
+
+        # Generate response using Gemini
         start_time = time.time()
+
         print("Gemini request started")
+
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
             contents=prompt,
@@ -88,11 +111,20 @@ CLIENT REQUEST:
                 "max_output_tokens": 1200
             }
         )
-        print("Gemini response received in:",
-      round(time.time() - start_time, 2), "seconds")
+
+        print(
+            "Gemini response received in:",
+            round(time.time() - start_time, 2),
+            "seconds"
+        )
+
+        # Check AI response
+        if not response.text:
+            raise ValueError("Gemini returned an empty response.")
 
         result = json.loads(response.text)
 
+        # Validate response structure
         sections = [
             "confirmed_requirements",
             "unclear_requirements",
@@ -102,18 +134,25 @@ CLIENT REQUEST:
         ]
 
         for section in sections:
+
             if not isinstance(result.get(section), list):
-                raise ValueError("Invalid AI response structure")
+                raise ValueError(
+                    f"Invalid AI response structure: {section}"
+                )
 
-            if not all(isinstance(item, str) for item in result[section]):
-                raise ValueError("Invalid item in AI response")
+            if not all(
+                isinstance(item, str)
+                for item in result[section]
+            ):
+                raise ValueError(
+                    f"Invalid item in AI response: {section}"
+                )
 
+        # Add original client request
         result["original_request"] = user_request
 
-        return jsonify({
-    "error": "AI_SERVICE_BUSY",
-    "message": "Our AI service is temporarily unavailable due to high demand. Please try again in a few moments."
-}), 503
+        # Return successful response
+        return jsonify(result), 200
 
     except Exception as e:
 
